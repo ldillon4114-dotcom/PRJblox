@@ -361,10 +361,10 @@ u.leP.rotation.x+=(-.5-u.leP.rotation.x)*lp;u.reP.rotation.x+=(-.5-u.reP.rotatio
 u.llP.rotation.x+=(.5-u.llP.rotation.x)*lp;u.rlP.rotation.x+=(-.3-u.rlP.rotation.x)*lp;
 u.kleP.rotation.x+=(.8-u.kleP.rotation.x)*lp;u.kreP.rotation.x+=(.35-u.kreP.rotation.x)*lp;
 r.rotation.x+=(ratio*.1-r.rotation.x)*lp;return;}
-if(ratio>.05){r.walkPh=(r.walkPh||0)+dt*(5+ratio*7.5);var sw=Math.sin(r.walkPh)*(.5+ratio*.42);
+if(ratio>.05){r.walkPh=(r.walkPh||0)+dt*(5+ratio*7.5);var sw=Math.sin(r.walkPh)*(.35+ratio*.8);
 u.laP.rotation.x+=(sw-u.laP.rotation.x)*lp;u.raP.rotation.x+=(-sw-u.raP.rotation.x)*lp;
-u.leP.rotation.x+=(-(.26+ratio*.22+Math.max(0,-sw)*.8)-u.leP.rotation.x)*lp;
-u.reP.rotation.x+=(-(.26+ratio*.22+Math.max(0,sw)*.8)-u.reP.rotation.x)*lp;
+u.leP.rotation.x+=(-(.26+ratio*.22+Math.max(0,-sw)*1.0)-u.leP.rotation.x)*lp;
+u.reP.rotation.x+=(-(.26+ratio*.22+Math.max(0,sw)*1.0)-u.reP.rotation.x)*lp;
 u.llP.rotation.x+=(-sw-u.llP.rotation.x)*lp;u.rlP.rotation.x+=(sw-u.rlP.rotation.x)*lp;
 u.to.rotation.y+=(sw*.12-u.to.rotation.y)*lp;
 u.kleP.rotation.x+=((.12+Math.max(0,Math.sin(r.walkPh-2.6))*.85)-u.kleP.rotation.x)*lp;
