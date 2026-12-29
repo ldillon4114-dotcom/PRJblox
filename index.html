@@ -85,12 +85,13 @@ function A(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)A
 function tone(f0,f1,dur,type,vol,delay){var a=A();if(!a)return;var t=a.currentTime+(delay||0);var o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(Math.max(20,f0),t);if(f1)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.03);}
 var NB=null;
 function noiseS(dur,f0,f1,vol,delay,q){var a=A();if(!a)return;var t=a.currentTime+(delay||0);if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);var dd=NB.getChannelData(0);for(var i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;}var src=a.createBufferSource();src.buffer=NB;src.loop=true;var flt=a.createBiquadFilter();flt.type='bandpass';flt.frequency.setValueAtTime(Math.max(30,f0),t);flt.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);flt.Q.value=q||1;var g=a.createGain();g.gain.setValueAtTime(vol||.1,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(flt);flt.connect(g);g.connect(a.destination);src.start(t);src.stop(t+dur+.05);}
-function sJump(){tone(280,560,.14,'square',.06);noiseS(.22,500,1900,.07,0,1.4);}
+function sJump(){var a=A();if(!a)return;var t=a.currentTime;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);var dd=NB.getChannelData(0);for(var i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;}var src=a.createBufferSource();src.buffer=NB;src.loop=true;var f=a.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(220,t);f.frequency.exponentialRampToValueAtTime(2200,t+.3);var g=a.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.22,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.36);src.connect(f);f.connect(g);g.connect(a.destination);src.start(t);src.stop(t+.4);}
 function sCoin(){tone(1047,0,.06,'square',.1);tone(1568,0,.2,'square',.1,.06);tone(2093,0,.26,'sine',.045,.06);}
 function sCp(){[523,659,784,1047].forEach(function(f,i){tone(f,0,.2,'triangle',.1,i*.07);});tone(1568,0,.5,'sine',.05,.3);}
 function sOof(){noiseS(.3,400,90,.22,0,1);tone(80,40,.28,'sine',.3);tone(320,120,.3,'sawtooth',.15,.02);tone(190,85,.34,'sine',.18,.04);}
 function sWin(){[523,659,784,1047,784,1047,1319,1568].forEach(function(f,i){tone(f,0,.16,'square',.09,i*.12);tone(f*2,0,.1,'triangle',.03,i*.12);});[1047,1319,1568].forEach(function(f){tone(f,0,1.1,'triangle',.05,.95);});noiseS(.8,600,2400,.04,.95,1.2);}
 function sLand(){noiseS(.14,900,280,.14,0,1);tone(130,70,.12,'sine',.2);}
+function sStep(hi){var a=A();if(!a)return;var p=hi?1.12:.92;tone(105*p,58*p,.07,'sine',.12);noiseS(.05,420*p,180*p,.045,0,.9);}
 var SCALE=[261.6,293.7,329.6,392,440,523.3,587.3,659.3,784];
 var PAT=[0,2,4,3,5,4,2,1,0,2,4,5,7,5,4,2];
 var musOn=true,musTimer=null,musI=0;
@@ -283,7 +284,7 @@ var lx=ca*dx-sa*dz,lz=sa*dx+ca*dz;
 if(Math.abs(lx)<s.hx+PX&&Math.abs(lz)<s.hz+PZ&&P.vel.y<=0&&P.pos.y<s.top+.6&&P.pos.y>s.top-.9){
 P.pos.y=s.top+.01;P.vel.y=0;P.onG=true;P.ground={spin:s};
 P.pos.x+=s.w*dz*dt;P.pos.z+=-s.w*dx*dt;}}}
-var keys={},joy={x:0,y:0},jumpHeld=false;var jumpWasHeld=false;
+var keys={},joy={x:0,y:0},jumpHeld=false;var jumpWasHeld=false,stepAcc=0,stepAlt=false;
 function updatePlayer(dt){if(P.dead)return;
 var f1=Math.sin(camYaw),f2=Math.cos(camYaw);
 var r1=-f2,r2=f1;
@@ -445,6 +446,7 @@ if(!P.dead){checkCoins();checkChecks();checkFinish();}
 if(P.pos.y<-25&&!P.dead)die();}
 rig.position.copy(P.pos);
 if(!P.dead){var sp2=Math.sqrt(P.vel.x*P.vel.x+P.vel.z*P.vel.z);
+if(P.onG&&sp2>1.2){stepAcc+=sp2*dt;if(stepAcc>(sp2>4.6?1.35:1.7)){stepAcc=0;stepAlt=!stepAlt;sStep(stepAlt);}}else if(!P.onG)stepAcc=0;
 animRig(rig,dt,Math.min(1,sp2/RUN),P.onG);
 if(sp2>1){var tgt=Math.atan2(P.vel.x,P.vel.z),df=tgt-rig.rotation.y;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;rig.rotation.y+=df*Math.min(1,dt*12);}
 if(P.squash>0){P.squash=Math.max(0,P.squash-dt*5);rig.scale.set(1+P.squash*.14,1-P.squash*.22,1+P.squash*.14);}else if(rig.scale.y!==1)rig.scale.set(1,1,1);}
