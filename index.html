@@ -298,11 +298,13 @@ var tx=f1*iz+r1*ix,tz=f2*iz+r2*ix;
 var tl=Math.sqrt(tx*tx+tz*tz);if(tl>1){tx/=tl;tz/=tl;}
 var k=Math.min(1,dt*14);
 P.vel.x+=(tx*sp-P.vel.x)*k;P.vel.z+=(tz*sp-P.vel.z)*k;
-var jn=jumpHeld||keys[' '];if(jn&&!jumpWasHeld)P.jbuf=.15;jumpWasHeld=jn;
+var jn=jumpHeld||keys[' '];if(jn&&!jumpWasHeld){P.jbuf=.15;P.jtime=0;}jumpWasHeld=jn;
+if(jn)P.jtime=(P.jtime||0)+dt;
 if(P.onG)P.coyote=.12;else if(P.coyote>0)P.coyote-=dt;
 if(P.jbuf>0)P.jbuf-=dt;
-if(P.jbuf>0&&P.coyote>0){P.vel.y=JUMP;sJump();P.jbuf=0;P.coyote=0;}
-if(!jn&&P.vel.y>2)P.vel.y-=GRAV*1.5*dt;
+if(P.jbuf>0&&P.coyote>0){P.vel.y=JUMP;sJump();P.jbuf=0;P.coyote=0;P.jtime=0;}
+else if(jn&&P.onG&&(P.jtime||0)>.3){P.vel.y=JUMP;sJump();P.jtime=0;}
+if(!jn&&P.vel.y>2&&(P.jtime||0)>=.12)P.vel.y-=GRAV*1.5*dt;
 if(P.ground&&P.ground.dx!==undefined){P.pos.x+=P.ground.dx;P.pos.z+=P.ground.dz;}
 P.vel.y+=GRAV*dt;if(P.vel.y<-75)P.vel.y=-75;
 P.pos.x+=P.vel.x*dt;collideAxis(0);
