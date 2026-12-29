@@ -54,9 +54,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d1b3e;font-family:
 <div id="winMsg">&#127942; OBBY COMPLETE! &#127942;</div>
 <div id="avaPanel"><div class="apt">SKIN</div><div id="skRow" class="swr"></div><div class="apt">SHIRT</div><div id="shRow" class="swr"></div><div class="apt">PANTS</div><div id="pnRow" class="swr"></div></div>
 <div id="load"><div id="logo">BLOXY OBBY</div><div id="lsub">a blocky obby adventure</div><button id="playBtn">PLAY</button><div id="lhint">works best in landscape</div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r149/three.min.js"></script>
 <script>
 'use strict';
+function GAME(){
 var $=function(id){return document.getElementById(id)};
 function clamp(v,a,b){return v<a?a:(v>b?b:v)}
 function rnd(a,b){return a+Math.random()*(b-a)}
@@ -412,6 +412,21 @@ renderer.render(scene,cam);}
 requestAnimationFrame(loop);
 addEventListener('visibilitychange',function(){if(document.hidden)save();});
 addEventListener('pagehide',save);
+}
+</script>
+<script>
+function loadT3(){
+var U=['https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js','https://unpkg.com/three@0.149.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r149/three.min.js'];
+var i=0;
+(function next(){
+if(i>=U.length){var e=document.getElementById('lsub');if(e)e.textContent='could not load the 3d engine. check wifi and reload.';return;}
+var sc=document.createElement('script');sc.src=U[i++];
+sc.onload=function(){if(window.THREE)GAME();else next();};
+sc.onerror=function(){next();};
+document.head.appendChild(sc);
+})();
+}
+loadT3();
 </script>
 </body>
 </html>
