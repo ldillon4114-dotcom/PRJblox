@@ -37,10 +37,29 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d1b3e;font-family:
 #playBtn{margin-top:30px;background:#00b06f;border:none;color:#fff;font-family:inherit;font-size:21px;font-weight:900;padding:15px 52px;border-radius:12px;letter-spacing:1px;box-shadow:0 5px 0 #007a4d}
 #playBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #007a4d}
 #lhint{margin-top:14px;font-size:11px;color:#7fa6d8}
+@keyframes drop{0%{transform:translateY(-80px) scale(.7);opacity:0}60%{transform:translateY(12px) scale(1.04);opacity:1}100%{transform:translateY(0) scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 5px 0 #007a4d}50%{transform:scale(1.05);box-shadow:0 5px 0 #007a4d,0 0 34px rgba(0,255,150,.35)}}
+@keyframes grad{0%{background-position:0% 30%}50%{background-position:100% 70%}100%{background-position:0% 30%}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(8deg)}50%{transform:translateY(-22px) rotate(-8deg)}}
+@keyframes chatin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes coinpop{0%{transform:scale(1)}40%{transform:scale(1.55)}100%{transform:scale(1)}}
+#load{background:linear-gradient(160deg,#0d1b3e,#123061,#1c4a8f,#123061);background-size:300% 300%;animation:grad 12s ease infinite}
+#logo{animation:drop .8s cubic-bezier(.2,1.5,.4,1) both}
+#lsub{animation:rise .5s .4s both}
+#playBtn{animation:pulse 1.7s ease-in-out 1.1s infinite}
+#lhint{animation:rise .5s .7s both}
+.fblk{position:absolute;border-radius:6px;opacity:.45;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:floaty 4.2s ease-in-out infinite;z-index:0;pointer-events:none}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 52%,rgba(7,12,30,.38) 100%)}
+#pname,#lstats,#avaBtn,#musBtn{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 16px rgba(0,0,0,.28)}
+#sCoins.pop{animation:coinpop .32s ease;display:inline-block}
+.cl{animation:chatin .25s ease}
+#cpMsg{letter-spacing:2px}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
+<div id="vig"></div>
 <div id="topbar">
   <div id="pname">Dillon</div>
   <div id="lstats"><div class="lt">LEADERBOARD</div><div class="lrow"><span>Stages</span><b id="sStage">0</b></div><div class="lrow"><span>Coins</span><b id="sCoins">0</b></div></div>
@@ -53,7 +72,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d1b3e;font-family:
 <div id="cpMsg"></div>
 <div id="winMsg">&#127942; OBBY COMPLETE! &#127942;</div>
 <div id="avaPanel"><div class="apt">SKIN</div><div id="skRow" class="swr"></div><div class="apt">SHIRT</div><div id="shRow" class="swr"></div><div class="apt">PANTS</div><div id="pnRow" class="swr"></div></div>
-<div id="load"><div id="logo">BLOXY OBBY</div><div id="lsub">a blocky obby adventure</div><button id="playBtn">PLAY</button><div id="lhint">works best in landscape</div></div>
+<div id="load"><div class="fblk" style="left:7%;top:16%;width:40px;height:40px;background:#e2231a"></div><div class="fblk" style="right:12%;top:22%;width:34px;height:34px;background:#f5cd30;animation-delay:.6s"></div><div class="fblk" style="left:16%;bottom:20%;width:30px;height:30px;background:#0d69ac;animation-delay:1.1s"></div><div class="fblk" style="right:8%;bottom:26%;width:46px;height:46px;background:#4b974b;animation-delay:.3s"></div><div class="fblk" style="left:44%;top:9%;width:26px;height:26px;background:#a75bd4;animation-delay:.9s"></div><div id="logo">BLOXY OBBY</div><div id="lsub">a blocky obby adventure</div><button id="playBtn">PLAY</button><div id="lhint">works best in landscape</div></div>
 <script>
 'use strict';
 function GAME(){
@@ -72,7 +91,7 @@ function sWin(){[523,659,784,1047,784,1047,1319,1568].forEach(function(f,i){tone
 var SCALE=[261.6,293.7,329.6,392,440,523.3,587.3,659.3,784];
 var PAT=[0,2,4,3,5,4,2,1,0,2,4,5,7,5,4,2];
 var musOn=true,musTimer=null,musI=0;
-function musicStep(){if(!musOn||!AC)return;var n=SCALE[PAT[musI%16]];tone(n,0,.16,'triangle',.04);if(musI%4===0)tone(SCALE[PAT[musI%16]]/2,0,.34,'sine',.05);musI++;}
+function musicStep(){if(!musOn||!AC)return;var n=SCALE[PAT[musI%16]];tone(n*2,0,.13,'triangle',.03);tone(n,0,.16,'triangle',.045);if(musI%2===0)tone(SCALE[(PAT[(musI>>1)%16]+2)%9]/2,0,.22,'sine',.06);if(musI%4===0)tone(150,48,.13,'sine',.14);if(musI%4===2)tone(6200,0,.03,'square',.012);musI++;}
 function musicStart(){if(musTimer)return;musicStep();musTimer=setInterval(musicStep,230);}
 function musicStop(){if(musTimer){clearInterval(musTimer);musTimer=null;}}
 var V=THREE;
@@ -80,17 +99,19 @@ var renderer=new V.WebGLRenderer({canvas:$('gl'),antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=V.PCFSoftShadowMap;
 if(V.sRGBEncoding)renderer.outputEncoding=V.sRGBEncoding;
+renderer.toneMapping=V.ACESFilmicToneMapping;renderer.toneMappingExposure=1.07;
 var scene=new V.Scene();
 scene.background=new V.Color(0x7ec2ff);
-scene.fog=new V.Fog(0x9fcdf0,260,820);
+scene.fog=new V.Fog(0xa8d4f5,170,640);
 var cam=new V.PerspectiveCamera(62,1,.1,1500);
 function onResize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
 addEventListener('resize',onResize);onResize();
 scene.add(new V.HemisphereLight(0xcfe8ff,0x87a86a,.85));
-var sun=new V.DirectionalLight(0xfff2d9,.95);
+var sun=new V.DirectionalLight(0xfff2d9,1.18);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 var sc=sun.shadow.camera;sc.left=-70;sc.right=70;sc.top=70;sc.bottom=-70;sc.near=10;sc.far=400;
 scene.add(sun);scene.add(sun.target);
+var sunGlow=(function(){var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');var gr=g.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,246,220,1)');gr.addColorStop(.25,'rgba(255,238,190,.55)');gr.addColorStop(1,'rgba(255,222,150,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);var t=new V.CanvasTexture(c);var sp=new V.Sprite(new V.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,blending:V.AdditiveBlending}));sp.scale.set(130,130,1);scene.add(sp);return sp;})();
 var studCanvas=document.createElement('canvas');studCanvas.width=studCanvas.height=64;
 (function(){var g=studCanvas.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,64,64);g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.arc(32,32,20,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=3;g.beginPath();g.arc(32,32,20,0,7);g.stroke();g.strokeStyle='rgba(0,0,0,.1)';g.lineWidth=2;g.beginPath();g.arc(32,32,25,0,7);g.stroke();})();
 var studBase=new V.CanvasTexture(studCanvas);
@@ -118,7 +139,7 @@ var l1=brick(0x2f9e30,7*s,3*s,7*s,false);place(l1,x,7.4*s,z);
 var l2=brick(0x37b23a,4.6*s,2.6*s,4.6*s,false);place(l2,x,10*s,z);}
 var plate=brick(0x3fa53f,520,4,520,true);place(plate,0,-2,0);reg(plate,260,2,260);
 var spawnPad=brick(0xf2f2f2,10,.6,10,true);place(spawnPad,0,.3,0);reg(spawnPad,5,.3,5);
-var goldM=new V.MeshPhongMaterial({color:0xffd23e,emissive:0x7a5200,emissiveIntensity:.5,specular:0x554400,shininess:40});
+var goldM=new V.MeshPhongMaterial({color:0xffd23e,emissive:0x7a5200,emissiveIntensity:.8,specular:0x554400,shininess:40});
 function addCoin(x,y,z){var g=new V.Group();var c=new V.Mesh(new V.CylinderGeometry(.9,.9,.22,14),goldM);c.rotation.x=Math.PI/2;c.castShadow=true;g.add(c);g.position.set(x,y,z);world.add(g);COINS.push({g:g,x:x,y:y,z:z,bY:y,got:false});}
 var PADCOLS=[0xe2231a,0xf5cd30,0x0d69ac,0x4b974b,0xda8541,0xa75bd4,0x00a2c7,0xff6fcf];
 var padN=0;
@@ -235,6 +256,8 @@ var rig=makeRig(skinC,shirtC,pantsC,true);scene.add(rig);
 var P={pos:new V.Vector3(0,5,0),vel:new V.Vector3(),onG:false,ground:null,stage:0,coins:0,dead:false,won:false};
 var PH=5.3,PX=.8,PZ=.8,GRAV=-62,JUMP=27,WALK=15,RUN=22;
 var camYaw=Math.PI/2,camPitch=.45,camDist=13;
+var shakeT=0,shakeMag=0,DUST=[];function shake(m,d){shakeMag=m;shakeT=d;}
+function dust(){for(var i=0;i<7;i++){var m=new V.Mesh(new V.BoxGeometry(.3,.3,.3),new V.MeshBasicMaterial({color:0xf2ede0,transparent:true,opacity:.85}));m.position.set(P.pos.x+rnd(-.5,.5),P.pos.y+.2,P.pos.z+rnd(-.5,.5));scene.add(m);DUST.push({m:m,vx:rnd(-3,3),vy:rnd(1.5,4),vz:rnd(-3,3),life:.55});}}
 var curSpawn={x:0,y:3,z:0};
 var T=0;
 function updateMovers(dt){for(var i=0;i<MOVERS.length;i++){var v=MOVERS[i],o=v.o;
@@ -278,7 +301,7 @@ P.vel.y+=GRAV*dt;if(P.vel.y<-75)P.vel.y=-75;
 P.pos.x+=P.vel.x*dt;collideAxis(0);
 P.pos.z+=P.vel.z*dt;collideAxis(2);
 P.onG=false;P.ground=null;
-P.pos.y+=P.vel.y*dt;collideAxis(1);spinGround(dt);}
+var vy0=P.vel.y;P.pos.y+=P.vel.y*dt;collideAxis(1);spinGround(dt);if(P.onG&&!P.wasG&&vy0<-13)dust();P.wasG=P.onG;}
 function checkKills(){for(var i=0;i<KILLS.length;i++){var o=KILLS[i];
 if(P.pos.x+PX>o.min.x&&P.pos.x-PX<o.max.x&&P.pos.y+PH>o.min.y&&P.pos.y<o.max.y&&P.pos.z+PZ>o.min.z&&P.pos.z-PZ<o.max.z){die();return;}}}
 function checkCoins(){for(var i=0;i<COINS.length;i++){var c=COINS[i];if(c.got)continue;
@@ -289,7 +312,7 @@ if(P.stage<c.idx&&Math.abs(P.pos.x-c.x)<3.6&&Math.abs(P.pos.z-c.z)<3.6&&P.pos.y>
 P.stage=c.idx;curSpawn={x:c.x,y:c.y+2,z:c.z};sCp();flash('STAGE '+c.idx);updHUD();save();}}}
 function checkFinish(){if(!FINISH||P.won)return;
 if(Math.abs(P.pos.x-FINISH.x)<6&&Math.abs(P.pos.z-FINISH.z)<6&&P.pos.y>FINISH.y-3&&P.pos.y<FINISH.y+4)win();}
-function die(){if(P.dead)return;P.dead=true;sOof();flash('OOF!');
+function die(){if(P.dead)return;P.dead=true;sOof();flash('OOF!');shake(.55,.4);
 rig.visible=false;
 var ps=[rig.userData.to,rig.userData.la,rig.userData.ra,rig.userData.ll,rig.userData.rl,rig.userData.head];
 for(var i=0;i<ps.length;i++){var wp=new V.Vector3();ps[i].getWorldPosition(wp);
@@ -298,7 +321,7 @@ GIBS.push({m:gib,vx:rnd(-8,8),vy:rnd(6,14),vz:rnd(-8,8),rx:rnd(-6,6),rz:rnd(-6,6
 setTimeout(respawn,1150);}
 function respawn(){for(var i=0;i<GIBS.length;i++)scene.remove(GIBS[i].m);GIBS=[];
 P.pos.set(curSpawn.x,curSpawn.y,curSpawn.z);P.vel.set(0,0,0);P.dead=false;rig.visible=true;}
-function win(){if(P.won)return;P.won=true;P.coins+=20;updHUD();sWin();
+function win(){if(P.won)return;P.won=true;P.coins+=20;updHUD();sWin();shake(.35,.3);
 $('winMsg').style.opacity='1';setTimeout(function(){$('winMsg').style.opacity='0'},4200);
 var confGeo=new V.PlaneGeometry(.42,.55);
 for(var i=0;i<70;i++){var col=new V.Color().setHSL(Math.random(),.85,.55);
@@ -311,6 +334,7 @@ for(var i=GIBS.length-1;i>=0;i--){var g=GIBS[i];g.vy+=GRAV*.7*dt;
 g.m.position.x+=g.vx*dt;g.m.position.y+=g.vy*dt;g.m.position.z+=g.vz*dt;
 g.m.rotation.x+=g.rx*dt;g.m.rotation.z+=g.rz*dt;g.life-=dt;
 if(g.life<=0){scene.remove(g.m);GIBS.splice(i,1);}}
+for(var d=DUST.length-1;d>=0;d--){var u=DUST[d];u.vy-=6*dt;u.m.position.x+=u.vx*dt;u.m.position.y+=u.vy*dt;u.m.position.z+=u.vz*dt;u.life-=dt;u.m.material.opacity=Math.max(0,u.life/.55)*.85;if(u.life<=0){scene.remove(u.m);DUST.splice(d,1);}}
 for(var j=CONF.length-1;j>=0;j--){var f=CONF[j];f.vy+=GRAV*.25*dt;
 f.m.position.x+=f.vx*dt;f.m.position.y+=f.vy*dt;f.m.position.z+=f.vz*dt;
 f.m.rotation.x+=f.rx*dt;f.m.rotation.z+=f.rz*dt;f.life-=dt;f.m.material.opacity=clamp(f.life,0,1);
@@ -361,9 +385,12 @@ var k=Math.min(1,dt*8);
 cam.position.x+=(px-cam.position.x)*k;cam.position.y+=(py-cam.position.y)*k;cam.position.z+=(pz-cam.position.z)*k;
 if(cam.position.y<1.5)cam.position.y=1.5;
 cam.lookAt(tx,ty,tz);
+if(shakeT>0){shakeT-=dt;cam.position.x+=(Math.random()-.5)*shakeMag;cam.position.y+=(Math.random()-.5)*shakeMag;}
 sun.position.set(P.pos.x+50,P.pos.y+90,P.pos.z+30);
+sunGlow.position.set(P.pos.x+150,P.pos.y+270,P.pos.z+90);
 sun.target.position.set(P.pos.x,P.pos.y,P.pos.z);}
-function updHUD(){$('sStage').textContent=P.stage;$('sCoins').textContent=P.coins;}
+var lastCoins=-1;
+function updHUD(){$('sStage').textContent=P.stage;if(P.coins!==lastCoins){lastCoins=P.coins;var e=$('sCoins');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');}$('sCoins').textContent=P.coins;}
 function chat(name,msg,color){var cEl=$('chat');var d=document.createElement('div');d.className='cl';
 var b=document.createElement('b');b.textContent=name+':';b.style.color=color||'#7fd4ff';d.appendChild(b);
 d.appendChild(document.createTextNode(' '+msg));cEl.appendChild(d);
