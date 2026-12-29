@@ -212,7 +212,7 @@ var m3=new V.Mesh(new V.BoxGeometry(3.6*sc,1.2*sc,3*sc),cm);m3.position.set(-3*s
 gr.position.set(x,y,z);world.add(gr);CLOUDS.push(gr);}
 cloud(-40,52,-30,2);cloud(30,60,20,2.6);cloud(80,48,-60,1.8);cloud(-90,55,40,2.2);cloud(0,66,-110,3);cloud(120,58,60,2.4);cloud(-120,50,-70,2);cloud(60,44,110,2.2);
 function makeRig(skin,shirt,pants,withFace){
-var g=new V.Group();
+var g=new V.Group();g.rotation.order='YXZ';
 function part(w,h,d,color){var m=new V.Mesh(new V.BoxGeometry(w,h,d),new V.MeshPhongMaterial({color:color,specular:0x2a2a2a,shininess:22}));m.castShadow=true;return m;}
 var jacketC=0x141414;
 var ll=part(1,1.08,1,pants),rl=part(1,1.08,1,pants);
@@ -360,17 +360,18 @@ if(!onG){u.laP.rotation.x+=(-2.4-u.laP.rotation.x)*lp;u.raP.rotation.x+=(-2.4-u.
 u.leP.rotation.x+=(-.5-u.leP.rotation.x)*lp;u.reP.rotation.x+=(-.5-u.reP.rotation.x)*lp;
 u.llP.rotation.x+=(.5-u.llP.rotation.x)*lp;u.rlP.rotation.x+=(-.3-u.rlP.rotation.x)*lp;
 u.kleP.rotation.x+=(.8-u.kleP.rotation.x)*lp;u.kreP.rotation.x+=(.35-u.kreP.rotation.x)*lp;
-r.rotation.x+=(ratio*.14-r.rotation.x)*lp;return;}
+r.rotation.x+=(ratio*.1-r.rotation.x)*lp;return;}
 if(ratio>.05){r.walkPh=(r.walkPh||0)+dt*(5+ratio*7.5);var sw=Math.sin(r.walkPh)*(.5+ratio*.42);
 u.laP.rotation.x+=(sw-u.laP.rotation.x)*lp;u.raP.rotation.x+=(-sw-u.raP.rotation.x)*lp;
-u.leP.rotation.x+=(-(.28+Math.max(0,-sw)*.75)-u.leP.rotation.x)*lp;
-u.reP.rotation.x+=(-(.28+Math.max(0,sw)*.75)-u.reP.rotation.x)*lp;
+u.leP.rotation.x+=(-(.26+ratio*.22+Math.max(0,-sw)*.8)-u.leP.rotation.x)*lp;
+u.reP.rotation.x+=(-(.26+ratio*.22+Math.max(0,sw)*.8)-u.reP.rotation.x)*lp;
 u.llP.rotation.x+=(-sw-u.llP.rotation.x)*lp;u.rlP.rotation.x+=(sw-u.rlP.rotation.x)*lp;
-u.kleP.rotation.x+=((.14+Math.max(0,-sw)*.8)-u.kleP.rotation.x)*lp;
-u.kreP.rotation.x+=((.14+Math.max(0,sw)*.8)-u.kreP.rotation.x)*lp;
-r.rotation.x+=(ratio*.14-r.rotation.x)*lp;
+u.to.rotation.y+=(sw*.12-u.to.rotation.y)*lp;
+u.kleP.rotation.x+=((.12+Math.max(0,Math.sin(r.walkPh-2.6))*.85)-u.kleP.rotation.x)*lp;
+u.kreP.rotation.x+=((.12+Math.max(0,Math.sin(r.walkPh+Math.PI-2.6))*.85)-u.kreP.rotation.x)*lp;
+r.rotation.x+=(ratio*.1-r.rotation.x)*lp;
 r.position.y+=Math.abs(Math.sin(r.walkPh))*.11*ratio;}
-else{u.laP.rotation.x+=(.04*Math.sin(T*1.7)-u.laP.rotation.x)*lp;u.raP.rotation.x+=(-.04*Math.sin(T*1.7)-u.raP.rotation.x)*lp;
+else{u.to.rotation.y+=(0-u.to.rotation.y)*lp;u.laP.rotation.x+=(.04*Math.sin(T*1.7)-u.laP.rotation.x)*lp;u.raP.rotation.x+=(-.04*Math.sin(T*1.7)-u.raP.rotation.x)*lp;
 u.leP.rotation.x+=(-.3-u.leP.rotation.x)*lp;u.reP.rotation.x+=(-.3-u.reP.rotation.x)*lp;
 u.llP.rotation.x+=(0-u.llP.rotation.x)*lp;u.rlP.rotation.x+=(0-u.rlP.rotation.x)*lp;
 u.kleP.rotation.x+=(.1-u.kleP.rotation.x)*lp;u.kreP.rotation.x+=(.1-u.kreP.rotation.x)*lp;
