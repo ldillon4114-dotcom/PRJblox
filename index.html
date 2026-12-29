@@ -101,7 +101,6 @@ function brick(col,sx,sy,sz,studded){var s=sideMat(col);var top=studded?studMat(
 var m=new V.Mesh(new V.BoxGeometry(sx,sy,sz),[s,s,top,s,s,s]);
 m.castShadow=true;m.receiveShadow=true;return m;}
 function faceTex(skinHex){var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');
-g.fillStyle=skinHex;g.fillRect(0,0,128,128);
 g.fillStyle='#1a1a1a';
 g.beginPath();g.ellipse(45,56,7,11,0,0,7);g.fill();
 g.beginPath();g.ellipse(83,56,7,11,0,0,7);g.fill();
@@ -121,13 +120,14 @@ var plate=brick(0x3fa53f,520,4,520,true);place(plate,0,-2,0);reg(plate,260,2,260
 var spawnPad=brick(0xf2f2f2,10,.6,10,true);place(spawnPad,0,.3,0);reg(spawnPad,5,.3,5);
 var goldM=new V.MeshLambertMaterial({color:0xffd23e,emissive:0x7a5200,emissiveIntensity:.5});
 function addCoin(x,y,z){var g=new V.Group();var c=new V.Mesh(new V.CylinderGeometry(.9,.9,.22,14),goldM);c.rotation.x=Math.PI/2;c.castShadow=true;g.add(c);g.position.set(x,y,z);world.add(g);COINS.push({g:g,x:x,y:y,z:z,bY:y,got:false});}
-var PADCOLS=[0xd64545,0xe8912d,0xe9c93a,0x35b24a,0x2f7fd6,0x8e44ad,0x16a085];
+var PADCOLS=[0xe2231a,0xf5cd30,0x0d69ac,0x4b974b,0xda8541,0xa75bd4,0x00a2c7,0xff6fcf];
+var padN=0;
 var DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 var cx=10,cy=1.2,cz=0,di=0,segCount=0;
 function fwd(){return DIRS[di];}
 function step(len){cx+=fwd()[0]*len;cz+=fwd()[1]*len;}
 function turn(){di=(di+1)%4;}
-function padCol(){return PADCOLS[segCount%PADCOLS.length];}
+function padCol(){return PADCOLS[(padN++)%PADCOLS.length];}
 function padAt(x,y,z,sx,sy,sz,col,stud){var m=brick(col,sx,sy,sz,stud);place(m,x,y-sy/2,z);return reg(m,sx/2,sy/2,sz/2);}
 function lavaAt(x,y,z,sx,sz){var mat=new V.MeshLambertMaterial({color:0xff6a00,emissive:0xd23b0f,emissiveIntensity:.6});LAVAMATS.push(mat);
 var m=new V.Mesh(new V.BoxGeometry(sx,.8,sz),mat);m.receiveShadow=true;place(m,x,y-.9,z);reg(m,sx/2,.4,sz/2,'k');return m;}
@@ -190,11 +190,13 @@ var la=part(.95,2,.95,skin),ra=part(.95,2,.95,skin);
 var laP=new V.Group(),raP=new V.Group();
 laP.position.set(-1.48,3.8,0);raP.position.set(1.48,3.8,0);
 la.position.y=-.9;ra.position.y=-.9;laP.add(la);raP.add(ra);
+var hl=new V.Mesh(new V.BoxGeometry(.82,.55,.85),la.material);hl.position.y=-1.85;la.add(hl);
+var hr=new V.Mesh(new V.BoxGeometry(.82,.55,.85),ra.material);hr.position.y=-1.85;ra.add(hr);
 var skinM=new V.MeshLambertMaterial({color:skin});
-var faceM=new V.MeshLambertMaterial({color:0xffffff,map:faceTex(skin)});
-var head=new V.Mesh(new V.BoxGeometry(1.2,1.2,1.2),[skinM,skinM,skinM,skinM,withFace?faceM:skinM,skinM]);
-head.position.y=4.9;head.castShadow=true;
+var faceM=new V.MeshLambertMaterial({map:faceTex(skin),transparent:true});
+var head=new V.Mesh(new V.CylinderGeometry(.62,.62,1.2,20),skinM);head.position.y=4.9;head.castShadow=true;
 g.add(llP);g.add(rlP);g.add(to);g.add(laP);g.add(raP);g.add(head);
+if(withFace){var fp=new V.Mesh(new V.PlaneGeometry(.95,.95),faceM);fp.position.set(0,4.9,.64);g.add(fp);}
 g.userData={laP:laP,raP:raP,llP:llP,rlP:rlP,skinM:skinM,to:to,la:la,ra:ra,ll:ll,rl:rl,head:head,faceM:faceM};
 return g;}
 function recolor(r,skin,shirt,pants){var u=r.userData;u.skinM.color.set(skin);u.la.material.color.set(skin);u.ra.material.color.set(skin);u.to.material.color.set(shirt);u.ll.material.color.set(pants);u.rl.material.color.set(pants);u.faceM.map=faceTex(skin);u.faceM.needsUpdate=true;}
