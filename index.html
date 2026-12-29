@@ -213,11 +213,16 @@ var hdr=new V.Mesh(new V.BoxGeometry(.82,.55,.85),skinMat);hdr.castShadow=true;h
 var head=new V.Mesh(new V.CylinderGeometry(.62,.62,1.2,20),skinMat);head.position.y=4.9;head.castShadow=true;
 g.add(llP);g.add(rlP);g.add(to);g.add(laP);g.add(raP);g.add(head);
 if(withFace){var fp=new V.Mesh(new V.PlaneGeometry(.95,.95),faceM);fp.position.set(0,4.9,.64);g.add(fp);}
-var hairC=0xc96a2b;
-var hTop=part(1.4,.5,1.4,hairC);hTop.position.y=5.42;g.add(hTop);
-var hFrt=part(1.42,.62,.5,hairC);hFrt.position.set(0,5.12,.62);g.add(hFrt);
-var hSL=part(.4,.85,1.42,hairC);hSL.position.set(-.72,5.05,0);g.add(hSL);
-var hSR=part(.4,.85,1.42,hairC);hSR.position.set(.72,5.05,0);g.add(hSR);
+var hairC=0xc96a2b,hairD=0xa3541e;
+function hair(w,h,d,x,y,z,rx,ry,rz,c){var m=part(w,h,d,c===undefined?hairC:c);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);g.add(m);return m;}
+var cap=new V.Mesh(new V.CylinderGeometry(.66,.68,.36,20),new V.MeshPhongMaterial({color:hairC,specular:0x2a2a2a,shininess:22}));cap.position.y=5.42;cap.castShadow=true;g.add(cap);
+hair(1.0,.5,.42,.08,5.26,.58,-.55,.12,0);
+hair(.62,.3,.4,.02,5.08,.66,-.5,0,0,hairD);
+hair(.55,.42,.55,-.26,5.56,-.08,0,.45,.1);
+hair(.45,.36,.5,.3,5.54,-.34,0,-.55,-.08);
+hair(.3,.6,.95,-.6,5.02,.18,0,0,.28);
+hair(.26,.5,.7,.58,5.06,0,0,0,-.22);
+hair(1.05,.42,.3,0,5.28,-.62,0,0,0);
 g.userData={laP:laP,raP:raP,llP:llP,rlP:rlP,skinM:skinMat,to:to,la:sl,ra:sr,ll:ll,rl:rl,head:head,faceM:faceM,teeMat:teeMat};
 return g;}
 function recolor(r,skin,shirt,pants){var u=r.userData;u.skinM.color.set(skin);u.faceM.map=faceTex(skin);u.faceM.needsUpdate=true;u.teeMat.color.set(shirt);u.ll.material.color.set(pants);u.rl.material.color.set(pants);}
